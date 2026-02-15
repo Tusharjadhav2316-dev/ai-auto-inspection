@@ -1,18 +1,8 @@
 {
-  "calibration_factor_px_per_mm": 107.31707317073172,
+  "calibration_factor_px_per_mm": 136.9863,
   "unit": "px/mm",
+  "mode": "fixed_pdf_calibration",
   "metadata": {
-    "dimension": "top_width",
-    "nominal_mm": 4.1,
-    "pixel_points": [
-      [
-        120,
-        340
-      ],
-      [
-        560,
-        340
-      ]
-    ]
+    "source": "mentor_pdf_fixed"
   }
 }

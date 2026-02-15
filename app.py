@@ -5,8 +5,6 @@ import json
 import sys
 from PIL import Image
 
-
-
 # --------------------------------------------------
 # PAGE CONFIG
 # --------------------------------------------------
@@ -16,7 +14,7 @@ st.set_page_config(
 )
 
 st.title("🏭 AI Auto Inspection – Vision Based Quality Check")
-st.markdown("**Backend-driven, calibrated inspection system**")
+st.markdown("**Phase-2: Edge Detection & Pixel-Accurate Measurement**")
 
 # --------------------------------------------------
 # IMAGE UPLOAD
@@ -62,8 +60,8 @@ if uploaded_image:
                     env=env
                 )
 
-            except subprocess.CalledProcessError as e:
-                st.error("Backend execution failed. Check terminal.")
+            except subprocess.CalledProcessError:
+                st.error("Backend execution failed. Check terminal logs.")
                 st.stop()
 
         st.success("Inspection completed")
@@ -80,20 +78,24 @@ if uploaded_image:
             results = json.load(f)
 
         # --------------------------------------------------
-        # SHOW NUMERIC RESULTS
+        # NUMERIC RESULTS (MENTOR-FOCUSED)
         # --------------------------------------------------
-        st.header("3️⃣ Inspection Results")
+        st.header("3️⃣ Measurement Results")
 
         col1, col2, col3 = st.columns(3)
         col1.metric("Nominal (mm)", results["nominal_mm"])
         col2.metric("Measured (mm)", results["measured_mm"])
         col3.metric("Result", results["result"])
 
-        st.write(f"**Deviation:** {results['deviation_mm']} mm")
-        st.write(f"**Deviation %:** {results['deviation_percent']} %")
+        st.write("**Calibration (px/mm):**", results["calibration_px_per_mm"])
+
+        st.info(
+            "ℹ️ Deviation and tolerance comparison will be enabled "
+            "after geometry validation (next phase)."
+        )
 
         # --------------------------------------------------
-        # SHOW VISUAL OUTPUTS
+        # VISUAL OUTPUTS
         # --------------------------------------------------
         st.header("4️⃣ Visual Inspection Stages")
 
@@ -101,9 +103,9 @@ if uploaded_image:
         visual_files = [
             ("Raw Image", "1_raw.png"),
             ("Grayscale", "2_gray.png"),
-            ("Edges", "3_edges.png"),
-            ("Contours", "4_contours.png"),
-            ("Final Result", "5_result.png")
+            ("Binary Edges (Mentor Output)", "3_edges.png"),
+            ("Contours (Debug)", "4_contours.png"),
+            ("Final Measurement Overlay", "5_result.png")
         ]
 
         cols = st.columns(len(visual_files))

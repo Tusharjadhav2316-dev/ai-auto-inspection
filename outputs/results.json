@@ -1,10 +1,13 @@
 {
-  "dimension": "top_width",
+  "dimension": "inner_opening_height",
+  "mode": "fixed_calibration",
   "nominal_mm": 4.1,
-  "measured_mm": 9.281,
-  "tolerance": "+0.05 / -0.05",
-  "deviation_mm": 5.181,
-  "deviation_percent": 126.36,
-  "calibration_px_per_mm": 107.3171,
+  "tolerance_plus": 0.05,
+  "tolerance_minus": 0.05,
+  "measured_mm": 0.0,
+  "pixel_value": 0,
+  "calibration_px_per_mm": 136.9863,
+  "deviation_mm": -4.1,
+  "deviation_percent": -100.0,
   "result": "FAIL"
 }
