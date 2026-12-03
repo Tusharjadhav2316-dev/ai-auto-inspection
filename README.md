@@ -1,207 +1,155 @@
-# AI Auto Inspection – Drawing to Vision Code
+<p align="center">
+  <img src="assets/banner.svg" alt="AI Auto Inspection Banner" width="100%" />
+</p>
 
-**AI Cup 2026 Project by Team AIvengers**
+<h1 align="center">AI Auto Inspection</h1>
 
----
+<p align="center">
+  <strong>Calibrated computer-vision dimensional inspection system that parses engineering drawing specifications, converts pixels to millimeters, measures manufactured part openings, and validates tolerances with PASS / FAIL verdicts.</strong>
+</p>
 
-## Project Overview
-
-AI Auto Inspection is a vision-based automated inspection system designed to verify manufactured parts against engineering specifications.
-
-The system demonstrates how technical drawings, calibrated computer vision, and tolerance logic can be combined to automate quality inspection.
-
-### Core Capabilities
-- Vision-based dimensional measurement
-- Pixel-to-millimeter calibration
-- Tolerance validation (PASS / FAIL)
-- Visual inspection stages for traceability
-- Streamlit-based user interface
+<p align="center">
+  <img src="https://img.shields.io/badge/TE_Connectivity_AI_Cup_2026-3rd_Place_(Team_AIvengers)-F59E0B?style=flat-square" alt="3rd Place TE Connectivity AI Cup 2026" />
+  <img src="https://img.shields.io/badge/Python-3.10+-0F172A?style=flat-square&logo=python&logoColor=3776AB" alt="Python" />
+  <img src="https://img.shields.io/badge/OpenCV-4.8-0F172A?style=flat-square&logo=opencv&logoColor=5C3EE8" alt="OpenCV" />
+  <img src="https://img.shields.io/badge/Streamlit-Operator_UI-0F172A?style=flat-square&logo=streamlit&logoColor=FF4B4B" alt="Streamlit" />
+</p>
 
 ---
 
-## Team AIvengers
+## Achievement
 
-### Team Members
-- Shravani Sanjaykumar Katkar  
-- Sameer Saiphansab Mulla  
-- Shriyash Rajshekhar Birajdar  
-- Tushar Dattatray Jadhav  
-- Amina Firoz Saudagar  
-- Saish Prakash Ugale  
-
-### Mentors
-- Vinay Kumar  
-- Jens Huckle  
-- Mrunmayee Vishwas Phadke  
+> **3rd Place — TE Connectivity AI Cup 2026**  
+> Built collaboratively by **Team AIvengers** (6 student engineers mentored by 3 industry mentors) to automate visual quality inspection of manufactured connector parts against engineering drawings.
 
 ---
 
-## Project Structure
- # AI Auto Inspection – Drawing to Vision Code
+## Problem Statement
 
-**AI Cup 2026 Project by Team AIvengers**
-
----
-
-## Project Overview
-
-AI Auto Inspection is a vision-based automated inspection system designed to verify manufactured parts against engineering specifications.
-
-The system demonstrates how technical drawings, calibrated computer vision, and tolerance logic can be combined to automate quality inspection.
-
-### Core Capabilities
-- Vision-based dimensional measurement
-- Pixel-to-millimeter calibration
-- Tolerance validation (PASS / FAIL)
-- Visual inspection stages for traceability
-- Streamlit-based user interface
+Manual dimensional inspection of small precision-manufactured parts is slow, subjective, and difficult to audit. Engineering blueprints specify nominal dimensions and tight tolerances (such as `4.10 ± 0.05 mm`), requiring consistent camera calibration, repeatable edge detection, and traceable pass/fail inspection logs.
 
 ---
 
-## Team AIvengers
+## Inspection Workflow
 
-### Team Members
-- Shravani Sanjaykumar Katkar  
-- Sameer Saiphansab Mulla  
-- Shriyash Rajshekhar Birajdar  
-- Tushar Dattatray Jadhav  
-- Amina Firoz Saudagar  
-- Saish Prakash Ugale  
-
-### Mentors
-- Vinay Kumar  
-- Jens Huckle  
-- Mrunmayee Vishwas Phadke  
-
----
-
-## Project Structure
-ai-auto-inspection/
-├── app.py # Streamlit UI
-├── data/
-│ ├── drawings/ # Technical drawing PDFs (future scope)
-│ └── images/ # Vision images of parts
-├── outputs/
-│ ├── visuals/ # Visual inspection stages
-│ └── results.json # Inspection output
-├── src/
-│ ├── decision_engine/ # Tolerance & decision logic
-│ ├── image_analysis/ # Calibration & measurement
-│ └── main.py # Core inspection pipeline
-├── requirements.txt # Deployment dependencies
-└── README.md
-
+```mermaid
+flowchart LR
+    Drawing["Engineering Drawing PDF"] --> PDFProc["PDF-to-Image & OCR<br/>(src/drawing_analysis/)"]
+    PDFProc --> Specs["Dimension & Tolerance Extraction"]
+    PartImg["Part Camera Image"] --> Pre["Grayscale & Preprocessing<br/>(src/image_analysis/)"]
+    Pre --> Edges["ROI, Edge & Contour Measurement"]
+    Edges --> Cal["Pixel-to-mm Calibration<br/>(outputs/calibration.json)"]
+    Cal --> Tol["Tolerance Validation<br/>(src/decision_engine/)"]
+    Specs --> Tol
+    Tol --> Out["PASS / FAIL Verdict + Visual Trace<br/>(outputs/results.json & outputs/visuals/)"]
+```
 
 ---
 
-## Current Functionality
+## Key Features
 
-### Vision-Based Inspection
-- Image preprocessing and edge detection
-- Contour-based feature measurement
-- Deterministic measurement pipeline
-
-### Calibration
-- Known-distance calibration (pixels → mm)
-- Stored calibration metadata
-
-### Tolerance Validation
-- Nominal dimension comparison
-- PASS / FAIL decision logic
-- Deviation and percentage error reporting
-
-### Visual Outputs
-- Raw image
-- Grayscale image
-- Edge detection
-- Contour detection
-- Final annotated inspection result
-
-### User Interface
-- Streamlit-based UI
-- Image upload
-- One-click inspection
-- Mobile-friendly interface
+- **Engineering Drawing Parsing (`src/drawing_analysis/`):** Converts blueprint PDFs to images and extracts geometric markers, OCR text, and dimension tolerances (`pdfplumber`, `PyPDF2`, `pdf2image`, `pytesseract`).
+- **OpenCV Preprocessing & Edge Measurement (`src/image_analysis/`):** Isolates regions of interest, extracts Canny edges and contours, and measures `inner_opening_height` in pixels (`edge_measurement.py`, `roi_detection.py`).
+- **Fixed Pixel-to-Millimeter Calibration (`calibration.py`):** Converts measured pixel distances to millimeters using persisted calibration metadata (`outputs/calibration.json`).
+- **Tolerance Decision Engine (`src/decision_engine/tolerance_check.py`):** Evaluates `nominal - tolerance_minus <= measured <= nominal + tolerance_plus`, outputting `PASS` or `FAIL` with deviation in `mm` and percentage (`outputs/results.json`).
+- **Visual Traceability & Streamlit UI (`app.py`):** Saves every processing stage (`1_raw.png` through `5_result.png`) and lets operators upload part images and run `src.main` via Streamlit.
 
 ---
 
-## How to Run Locally
+## Visual Inspection Outputs
 
-### 1. Clone Repository
+Sample trace generated by the pipeline (`outputs/visuals/`):
+
+| Stage 1 — Raw Capture | Stage 3 — Edge Detection |
+| :---: | :---: |
+| <img src="outputs/visuals/1_raw.png" alt="Raw backlit part capture" width="420" /> | <img src="outputs/visuals/3_edges.png" alt="Canny edge detection" width="420" /> |
+| *Backlit part image (`1_raw.png`)* | *Extracted structural edges (`3_edges.png`)* |
+
+| Stage 4 — Contour Overlay | Stage 5 — Annotated Verdict |
+| :---: | :---: |
+| <img src="outputs/visuals/4_contours.png" alt="Detected contours overlay" width="420" /> | <img src="outputs/visuals/5_result.png" alt="Final PASS/FAIL annotated output" width="420" /> |
+| *Contour boundaries (`4_contours.png`)* | *Annotated inspection result (`5_result.png`)* |
+
+> **Sample Diagnostic Output (Not a Passing Part):** The artifacts in `outputs/results.json` and `outputs/visuals/5_result.png` show a sample diagnostic run (`nominal_mm: 4.1`, `±0.05 mm`, `calibration_px_per_mm: 136.9863`) in which that specific capture recorded `0.00 mm` / `FAIL`.
+
+---
+
+## Calibration Explained
+
+Measurements depend on the ratio stored in `outputs/calibration.json` (`calibration_factor_px_per_mm: 136.9863`, mode `fixed_pdf_calibration`):
+
+```text
+measured_mm = pixel_distance / calibration_factor_px_per_mm
+```
+
+Because fixed calibration assumes consistent camera-to-part distance and optical magnification, re-calibration is required whenever camera height, lens focus, or lighting fixtures change.
+
+---
+
+## Technology Stack
+
+| Area | Technologies |
+| :--- | :--- |
+| **Core & Vision** | Python, OpenCV (`opencv-contrib-python==4.8.1.78`), NumPy, SciPy, scikit-image, Pillow |
+| **Drawing & OCR** | `PyPDF2`, `pdfplumber`, `pdf2image`, `pytesseract` |
+| **UI & Reporting** | Streamlit (`app.py`), Matplotlib, Seaborn, Pandas |
+| **Testing & Config** | `pytest`, `pytest-cov`, `python-dotenv`, `settings.json` |
+
+---
+
+## Local Installation & Execution
+
+### Prerequisites
+
+- **Python 3.10+** (verified with Python 3.11)
+- **System binaries** required by OCR/PDF modules:
+  - [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (for `pytesseract`)
+  - [Poppler](https://poppler.freedesktop.org/) (for `pdf2image`)
+
+### Installation
+
+```bash
+git clone https://github.com/Tusharjadhav2316-dev/ai-auto-inspection.git
 cd ai-auto-inspection
 
-
-### 2. Create Virtual Environment
-
-
-python -m venv venv
-venv\Scripts\activate
-
-
-### 3. Install Dependencies
-
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS/Linux:       source .venv/bin/activate
 
 pip install -r requirements.txt
+pip install streamlit   # required by app.py (not pinned in requirements.txt)
+```
 
+### Execution
 
-### 4. Run Application
+Run the CLI inspection pipeline directly:
 
+```bash
+python -m src.main --image <path-to-part-image>
+```
 
+Or launch the Streamlit operator interface:
+
+```bash
 streamlit run app.py
-
-
----
-
-## Technical Notes
-
-### Calibration Principle
-All measurements are derived using a calibration factor (pixels per millimeter) obtained from a known reference dimension in the image.
-
-### PASS / FAIL Logic
-A part is considered PASS if:
-
-
-nominal - tolerance ≤ measured ≤ nominal + tolerance
-
-
-Otherwise, it is flagged as FAIL with deviation reported.
+```
 
 ---
 
-## Development Roadmap
+## Limitations & Future Improvements
 
-### Phase 1 – Completed
-- Vision-based measurement
-- Calibration pipeline
-- Tolerance checking
-- Visual inspection stages
-- Streamlit UI
-
-### Phase 2 – In Progress
-- Drawing (PDF) parsing
-- Symbol-based relevance detection
-- Automated dimension extraction
-
-### Phase 3 – Planned
-- ROI detection from drawings
-- Perspective correction
-- Advanced inspection rules
+- **Known Limitations:**
+  - Fixed calibration (`136.9863 px/mm`) requires constant camera geometry; perspective tilt or magnification changes affect accuracy.
+  - `notebooks/test_*.py` are manual verification scripts with legacy imports (`DrawingParser`, `ImageProcessor`) rather than an automated `pytest` suite under `tests/`.
+  - `requirements.txt` includes heavy packages (`torch`, `ultralytics`) from experimentation that are not required by the deterministic OpenCV runtime path.
+- **Future Improvements:**
+  - Add ArUco/reference-marker homography calibration to handle camera angle or distance shifts.
+  - Migrate manual test scripts into `tests/` with synthetic OpenCV fixture images runnable via `pytest`.
 
 ---
 
-## Future Scope
-- OCR-based drawing interpretation
-- Automated drawing-to-image mapping
-- ML-based feature detection
-- Streamlit Cloud deployment
+## Team Credits
 
----
-
-## License
-
-Confidential – TE Connectivity  
-© 2025–2026 TE Connectivity. All rights reserved.
-
----
-
-**Last Updated:** January 2026
+**Team AIvengers (TE Connectivity AI Cup 2026 — 3rd Place):**
+- **Team Members:** Shravani Sanjaykumar Katkar, Sameer Saiphansab Mulla, Shriyash Rajshekhar Birajdar, **Tushar Dattatray Jadhav**, Amina Firoz Saudagar, Saish Prakash Ugale
+- **Mentors:** Vinay Kumar, Jens Huckle, Mrunmayee Vishwas Phadke
